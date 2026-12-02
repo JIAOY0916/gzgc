@@ -11,11 +11,30 @@
       content="default-src 'self'; script-src 'self'"
     >
     <title>Hello from Electron renderer!</title>
+    <link rel="stylesheet" type="text/css" href="./styles.css">
   </head>
   <body>
     <h1>Hello from Electron renderer!</h1>
     <p>👋</p>
+    <p>当前主题来源: <strong id="theme-source">System</strong></p>
+    <div id="theme-buttons">
+      <button id="toggle-dark-mode">切换暗色 / 亮色</button>
+      <button id="reset-to-system">跟随系统</button>
+    </div>
     <p id="info"></p>
+    <pre id="diag"></pre>
+    <div id="buttons">
+      <button id="btn-send">send → 主进程（单向）</button>
+      <button id="btn-invoke">invoke → 主进程（请求-响应）</button>
+      <button id="btn-push">让主进程 push → 页面（单向）</button>
+      <button id="btn-open">试开新窗口（应被拦截）</button>
+    </div>
+    <pre id="log"></pre>
+    <div id="peer-box">
+      <p><strong>MessagePort 演示</strong> — <span id="peerLabel"></span></p>
+      <button id="btn-peer-send">给另一个窗口发消息</button>
+      <pre id="peerInbox"></pre>
+    </div>
   </body>
   <script src="./renderer.js"></script>
 </html>
