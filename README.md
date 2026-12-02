@@ -38,15 +38,34 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 
 ## 发布
 
-GitHub 的发布走 REST API，不用 `npm run release`（后者在本机会撞包管理器 EPERM）：
+**推荐走 GitHub Actions 云端发布。** 本地到 GitHub 的上行带宽实测只有 30–40 KB/s，148 MB 的安装包要传一个多小时，还容易被超时掐断。云端 runner 走内网，几分钟完事。
 
-```bash
-set GITHUB_TOKEN=<你的 GitHub 令牌>
-"C:\Program Files\nodejs\node.exe" .\push-to-github.js      # 推源码
-"C:\Program Files\nodejs\node.exe" .\publish-release.js     # 发 Release
+1. 改代码，把 `package.json` 的 `version` 改成新版本（如 `1.3.0`）
+2. 推源码：
+
+   ```powershell
+   $env:GITHUB_TOKEN = '<你的令牌>'
+   "C:\Program Files\nodejs\node.exe" .\push-to-github.js
+   ```
+
+3. 打开 https://github.com/JIAOY0916/gzgc/actions → 左侧 **Build and Release** → **Run workflow**
+4. 等 3–5 分钟，完成后去 https://github.com/JIAOY0916/gzgc/releases 把**草稿**点 Publish
+
+workflow（`.github/workflows/release.yml`）会自动：
+
+- 删除 `.npmrc` 里的国内镜像配置（境外 runner 用它反而慢）
+- `npm ci` 装依赖
+- `npm run make` 打包，失败自动重试 5 次（`@electron/packager` 的 rename 竞态）
+- 读 `package.json` 的 version 建草稿 release，上传 Setup.exe / nupkg / RELEASES
+
+**备用：本地打包上传**（只在网络状况好时用）
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+"C:\Program Files\nodejs\node.exe" .\publish-release.js
 ```
 
-发布脚本创建的是 **草稿** release，需要去 GitHub 页面手动点 Publish。
+`build.ps1` 多一道 `icacls /setintegritylevel` 修复——那是本机 DSH 沙箱特有的低完整性标签问题，云端 runner 不需要。
 
 ## 推源码为什么不用 git
 

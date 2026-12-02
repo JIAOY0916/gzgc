@@ -4,12 +4,12 @@ const path = require('node:path');
 const TOKEN = process.env.GITHUB_TOKEN;
 const OWNER = 'JIAOY0916';
 const REPO = 'gzgc';
-const TAG = 'v1.1.0';
+const TAG = 'v1.2.0';
 const DIR = 'C:\\Users\\Administrator\\my-electron-app\\out\\make\\squirrel.windows\\x64';
 
 const ASSETS = [
-  'gzgc-1.1.0 Setup.exe',
-  'gzgc-1.1.0-full.nupkg',
+  'gzgc-1.2.0 Setup.exe',
+  'gzgc-1.2.0-full.nupkg',
   'RELEASES'
 ];
 

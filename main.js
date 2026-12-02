@@ -1,6 +1,9 @@
-const { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage, MessageChannelMain, session, nativeTheme } = require('electron/main')
+const { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage, MessageChannelMain, session, nativeTheme, dialog, Notification } = require('electron/main')
 const path = require('node:path')
 const { updateElectronApp } = require('update-electron-app')
+
+// Windows 上不设这个，Notification 不会弹出来（或显示成 Electron）
+app.setAppUserModelId('com.gzgc.app')
 
 updateElectronApp()
 
@@ -8,6 +11,7 @@ let tray = null
 let win1 = null
 let win2 = null
 let isQuitting = false
+let hideNotified = false
 
 const preloadPath = path.join(__dirname, 'preload.js')
 
@@ -59,6 +63,14 @@ const createWindows = () => {
     if (!isQuitting) {
       event.preventDefault()
       win1.hide()
+      // 第一次收进托盘时提醒一次，之后不再打扰
+      if (!hideNotified && Notification.isSupported()) {
+        new Notification({
+          title: 'gzgc',
+          body: '已最小化到系统托盘，点托盘图标可恢复'
+        }).show()
+        hideNotified = true
+      }
     }
   })
 
@@ -76,6 +88,51 @@ const showWindow = () => {
   if (!win1) return
   win1.show()
   win1.focus()
+}
+
+const showAbout = () => {
+  dialog.showMessageBox({
+    type: 'info',
+    title: '关于 gzgc',
+    message: 'gzgc v' + app.getVersion(),
+    detail: [
+      'Electron ' + process.versions.electron,
+      'Chromium ' + process.versions.chrome,
+      'Node ' + process.versions.node
+    ].join('\n')
+  })
+}
+
+// 应用菜单：替换 Electron 默认的 File/Edit/View/Window
+const createMenu = () => {
+  const template = [
+    {
+      label: '文件',
+      submenu: [
+        { label: '显示主窗口', accelerator: 'CmdOrCtrl+Shift+O', click: showWindow },
+        { type: 'separator' },
+        { label: '退出', role: 'quit' }
+      ]
+    },
+    {
+      label: '视图',
+      submenu: [
+        { label: '重新加载', role: 'reload' },
+        { label: '开发者工具', role: 'toggleDevTools' },
+        { type: 'separator' },
+        { label: '实际大小', role: 'resetZoom' },
+        { label: '放大', role: 'zoomIn' },
+        { label: '缩小', role: 'zoomOut' },
+        { type: 'separator' },
+        { label: '全屏', role: 'togglefullscreen' }
+      ]
+    },
+    {
+      label: '帮助',
+      submenu: [{ label: '关于 gzgc', click: showAbout }]
+    }
+  ]
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template))
 }
 
 const createTray = () => {
@@ -147,8 +204,21 @@ app.whenReady().then(() => {
     }
   })
 
+  // 桌面通知：页面触发，主进程负责弹系统级通知
+  ipcMain.on('notify', (event, payload) => {
+    if (!Notification.isSupported()) {
+      console.log('[main] 当前系统不支持通知')
+      return
+    }
+    const title = payload && payload.title ? String(payload.title) : 'gzgc'
+    const body = payload && payload.body ? String(payload.body) : '这是一条来自主进程的通知'
+    new Notification({ title, body }).show()
+    console.log('[main] 已发送通知:', title, '/', body)
+  })
+
   createWindows()
   createTray()
+  createMenu()
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {

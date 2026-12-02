@@ -8,6 +8,7 @@ const BASE = 'C:\\Users\\Administrator\\my-electron-app';
 const API = 'https://api.github.com';
 
 const FILES = [
+  '.github/workflows/release.yml',
   '.gitignore',
   '.npmrc',
   'README.md',
@@ -22,7 +23,8 @@ const FILES = [
   'publish-release.js',
   'push-to-github.js',
   'renderer.js',
-  'styles.css'
+  'styles.css',
+  'trigger-ci.js'
 ];
 
 if (!TOKEN) {

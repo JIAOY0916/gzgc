@@ -96,6 +96,13 @@ setTimeout(async () => {
   }, 1500)
 }, 3000)
 
+// 桌面通知：转给主进程弹系统级通知
+document.getElementById('btn-notify').addEventListener('click', () => {
+  const now = new Date().toLocaleTimeString()
+  window.ipc.notify('gzgc 通知', '来自页面的提醒 · ' + now)
+  log('已请求发送桌面通知')
+})
+
 // ---------- MessagePort：两个窗口直连 ----------
 
 const peerId = new URLSearchParams(location.search).get('peer') || '?'

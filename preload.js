@@ -16,7 +16,9 @@ contextBridge.exposeInMainWorld('ipc', {
   // 模式三：请主进程主动推一条过来
   askPush: () => ipcRenderer.send('ask-push'),
   // 模式三的另一半：订阅主进程推来的消息
-  onPush: (cb) => ipcRenderer.on('push', (_event, msg) => cb(msg))
+  onPush: (cb) => ipcRenderer.on('push', (_event, msg) => cb(msg)),
+  // 桌面通知：交给主进程弹系统级通知
+  notify: (title, body) => ipcRenderer.send('notify', { title, body })
 })
 
 // MessagePort：主进程牵线后，两个渲染进程直连，之后消息不再经过主进程
